@@ -32,6 +32,20 @@ test('rejects incorrect content type, malformed JSON, primitives and invalid UTF
     assert.equal((await read(request(body))).response.status, 400);
   }
 });
+test('accepts the browser Host when Next internally uses a different bind address', async () => {
+  const local = new Request('http://0.0.0.0:3020/api/chat', {
+    method: 'POST', headers: { host: 'localhost:3020', origin: 'http://localhost:3020', 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' }, body: '{}',
+  });
+  assert.deepEqual((await read(local)).body, {});
+});
+test('Host matching does not allow foreign origins, wrong ports or forwarded-host spoofing', async () => {
+  for (const origin of ['http://attacker.test', 'http://localhost:9999', 'https://localhost:3020']) {
+    const req = new Request('http://0.0.0.0:3020/api/chat', {
+      method: 'POST', headers: { host: 'localhost:3020', origin, 'x-forwarded-host': new URL(origin).host, 'content-type': 'application/json' }, body: '{}',
+    });
+    assert.equal((await read(req)).response.status, 403);
+  }
+});
 test('bounds actual bytes even without or with a lying Content-Length', async () => {
   const body = JSON.stringify({ text: 'a'.repeat(50) });
   for (const headers of [{}, { 'content-length': '2' }, { 'content-length': '99999' }]) {

@@ -28,16 +28,17 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { useTranslation } from "./LanguageProvider";
 import { useContentTranslation } from "./LanguageProvider";
+import glassStyles from "./HeaderGlass.module.css";
 
 const contatoItems = [
   {
-    label: "(51) 3723-1519",
-    href: "tel:+555137231519",
+    label: "(51) 99732-4671",
+    href: "tel:+5551997324671",
     icon: Phone,
   },
   {
     label: "WhatsApp",
-    href: "https://wa.me/5551995098453",
+    href: "https://wa.me/5551997324671",
     icon: MessageCircle,
   },
   {
@@ -276,7 +277,7 @@ const Header = () => {
     return () => observer.disconnect();
   }, [isHome]);
 
-  const megaMenuTop = scrolled ? 82 : 100;
+  const megaMenuTop = scrolled ? 70 : 72;
 
   return (
     <header
@@ -286,19 +287,19 @@ const Header = () => {
     >
       <div
         className={`relative isolate flex items-center justify-between px-4 transition-[width,padding] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-          scrolled ? "w-[min(100%,1240px)] py-2.5 sm:px-6" : "w-full py-6 lg:py-7 sm:px-8"
+          scrolled ? "w-[min(100%,1240px)] py-1 sm:px-6" : "w-full py-2.5 lg:py-3.5 sm:px-8"
         }`}
       >
         <motion.div
           aria-hidden="true"
           initial={false}
-          animate={{ opacity: scrolled ? 1 : 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className={`pointer-events-none absolute inset-x-0 z-0 rounded-full bg-white dark:bg-zinc-950 transition-[top,bottom] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`${glassStyles.glass} ${glassStyles.navbar} ${scrolled ? glassStyles.compact : ""} pointer-events-none absolute inset-x-0 z-0 transition-[top,bottom] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             scrolled ? "inset-y-2" : "inset-y-0"
           }`}
         />
-        <Link href="/" className="relative z-10 shrink-0">
+        <Link href="/" className="relative z-10 flex shrink-0 items-center justify-center">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.img
               key="full"
@@ -313,7 +314,7 @@ const Header = () => {
           </AnimatePresence>
         </Link>
         <nav
-          className={`absolute left-1/2 z-10 hidden -translate-x-1/2 items-center text-xs transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 items-center text-xs transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             scrolled
               ? "min-[1100px]:flex gap-0.5 2xl:gap-1"
               : "min-[1244px]:flex gap-4 2xl:gap-8"
@@ -444,7 +445,7 @@ const Header = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.96 }}
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute right-0 top-full mt-2 w-64 max-h-[calc(100svh-120px)] overflow-y-auto rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                  className={`${glassStyles.glass} ${glassStyles.compact} ${glassStyles.dropdown} absolute right-0 top-full mt-2 w-64 max-h-[calc(100svh-120px)] overflow-y-auto`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {mobileView === "main" && (

@@ -3800,6 +3800,10 @@ const arameIndicatedFor = [
   },
 ];
 
+// ============================================================================
+// Arames galvanizados
+// ============================================================================
+
 export const arameCards: ProductCardData[] = [
   {
     src: "/images/arames/imgs-arames-products/arame-BWG-10.png",
@@ -3879,6 +3883,10 @@ export const arameCards: ProductCardData[] = [
     animals: [],
   }, //Cerca elétrica
 ];
+
+// ============================================================================
+// Arames PVC
+// ============================================================================
 
 export const arameCardsPvc: ProductCardData[] = [
   {

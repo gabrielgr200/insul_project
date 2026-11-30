@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import localFont from "next/font/local";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import CookieConsent from "./components/CookieConsent";
 import RouteTransition from "./components/RouteTransition";
 import ThemeProvider from "./components/ThemeProvider";
 import LanguageProvider from "./components/LanguageProvider";
@@ -91,10 +91,11 @@ export default function RootLayout({
         <ThemeProvider>
           <HoverGridBackground global />
           <LanguageProvider>
-            <RouteTransition>{children}</RouteTransition>
+            <CookieConsent measurementId={gaMeasurementId}>
+              <RouteTransition>{children}</RouteTransition>
+            </CookieConsent>
           </LanguageProvider>
         </ThemeProvider>
-        {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
       </body>
     </html>
   );

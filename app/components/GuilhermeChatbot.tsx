@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { createPortal } from "react-dom";
 import Image from "next/image";
 import ChatComposer, { type ChatAttachment } from "./ChatComposer";
 import VoiceMessageBubble from "./VoiceMessageBubble";
@@ -10,7 +9,6 @@ import messageStyles from "./ChatMessages.module.css";
 import { useChatScroll } from "./useChatScroll";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import {
-  ArrowRight,
   CheckCircle2,
   Check,
   Mail,
@@ -52,26 +50,6 @@ const SHAPE_LABELS: Record<PhoneShape, string> = {
   celular: "Celular",
   tablet: "Tablet",
 };
-
-const MODAL_VIDEO_SRC = "/videos/teste-modal.mov";
-
-const MODAL_PARTS = [
-  {
-    start: 0,
-    end: 5,
-    text: "Texto de exemplo explicando o primeiro momento do vídeo (0 a 5 segundos). Substitua por sua descrição.",
-  },
-  {
-    start: 5,
-    end: 30,
-    text: "Texto de exemplo explicando o segundo momento do vídeo (5 a 30 segundos). Substitua por sua descrição.",
-  },
-  {
-    start: 30,
-    end: 34,
-    text: "Texto de exemplo explicando o momento final do vídeo (30 a 34 segundos). Substitua por sua descrição.",
-  },
-] as const;
 
 interface Message {
   id: number;
@@ -231,14 +209,10 @@ const fetchAIReply = async (
 const GuilhermeChatbot = () => {
   const translateText = useContentTranslation();
   const { t, dict, locale } = useTranslation();
-  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   useEffect(() => {
-    if ((isOpen || isModalOpen) && process.env.NEXT_PUBLIC_CHAT_PROVIDER === "puter") void loadPuter().catch(() => {});
-  }, [isOpen, isModalOpen]);
-  const [modalPart, setModalPart] = useState(0);
-  const modalVideoRef = useRef<HTMLVideoElement | null>(null);
+    if (isOpen && process.env.NEXT_PUBLIC_CHAT_PROVIDER === "puter") void loadPuter().catch(() => {});
+  }, [isOpen]);
   const [phoneShape, setPhoneShape] = useState<PhoneShape>("celular");
   const [messages, setMessages] = useState<Message[]>(() => [
     { id: 0, from: "bot", text: dict.chatbot.inicial },
@@ -292,43 +266,6 @@ const GuilhermeChatbot = () => {
     }, 2500);
     return () => clearTimeout(timeout);
   }, [newsletterStatus]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isModalOpen) setModalPart(0);
-  }, [isModalOpen]);
-
-  useEffect(() => {
-    if (!isModalOpen) return;
-    const video = modalVideoRef.current;
-    if (!video) return;
-    const { start, end } = MODAL_PARTS[modalPart];
-
-    const handleTimeUpdate = () => {
-      if (video.currentTime >= end) {
-        video.pause();
-        video.currentTime = end;
-        video.removeEventListener("timeupdate", handleTimeUpdate);
-      }
-    };
-
-    video.addEventListener("timeupdate", handleTimeUpdate);
-    video.currentTime = start;
-    video.play().catch(() => { });
-
-    return () => video.removeEventListener("timeupdate", handleTimeUpdate);
-  }, [isModalOpen, modalPart]);
-
-  const handleModalNext = () => {
-    if (modalPart < MODAL_PARTS.length - 1) {
-      setModalPart((p) => p + 1);
-    } else {
-      closeModalAndOpenChat();
-    }
-  };
 
   useIntroFreeze(avatarVideoRef, !isOpen);
   useIntroFreeze(headerVideoRef, isOpen);
@@ -413,11 +350,6 @@ const GuilhermeChatbot = () => {
     setNewsletterError("");
   };
 
-  const closeModalAndOpenChat = () => {
-    setIsModalOpen(false);
-    setIsOpen(true);
-  };
-
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newsletterStatus === "submitting") return;
@@ -453,85 +385,16 @@ const GuilhermeChatbot = () => {
     }
   };
 
-  const view: "avatar" | "modal" | "chat" = isModalOpen
-    ? "modal"
-    : isOpen
-      ? "chat"
-      : "avatar";
+  const view = isOpen ? "chat" : "avatar";
 
   return (
-    <div className="GUILHERME-CHAT mt-48 flex flex-col items-center lg:items-start">
-      {mounted &&
-        createPortal(
-          <AnimatePresence>
-            {isModalOpen && (
-              <motion.div
-                key="modal-backdrop"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm"
-              >
-                <motion.div
-                  key="modal-rectangle"
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                  className="relative w-[26rem] max-w-[92vw] rounded-2xl bg-white shadow-2xl dark:bg-background"
-                >
-                  <button
-                    type="button"
-                    onClick={closeModalAndOpenChat}
-                    aria-label={t("chatbot.fecharAria")}
-                    className="absolute -right-2.5 -top-2.5 z-30 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-[#002d4d] shadow-lg dark:bg-background dark:text-white"
-                  >
-                    <X size={15} />
-                  </button>
-
-                  <div className="overflow-hidden rounded-2xl">
-                    <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-white/10">
-                      <span className="text-xs font-semibold text-zinc-400 dark:text-white/50">
-                        {translateText("Parte")}{modalPart + 1}/{translateText(MODAL_PARTS.length)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleModalNext}
-                        aria-label={translateText("Próxima parte")}
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#ff5500] text-white transition-opacity hover:opacity-90"
-                      >
-                        <ArrowRight size={16} />
-                      </button>
-                    </div>
-
-                    <video
-                      ref={modalVideoRef}
-                      src={MODAL_VIDEO_SRC}
-                      muted
-                      playsInline
-                      className="h-72 w-full object-cover"
-                    />
-
-                    <div className="px-4 py-3">
-                      <p className="text-xs leading-relaxed text-zinc-600 dark:text-white/70">
-                        {translateText(MODAL_PARTS[modalPart].text)}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-
-      <AnimatePresence mode="wait" initial={false}>
+    <div data-home-reveal-preserved className="GUILHERME-CHAT mt-48 flex flex-col items-center lg:items-start">
+<AnimatePresence mode="wait" initial={false}>
         {view === "avatar" && (
           <motion.button
             key="avatar"
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => setIsOpen(true)}
             aria-label={t("chatbot.abrirAria")}
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -743,10 +606,10 @@ const GuilhermeChatbot = () => {
               </div>
 
               <AnimatePresence initial={false}>
-              {newsletterOpen && <motion.div
+              <motion.div
                 initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className={`shrink-0 overflow-hidden px-3 ${newsletterOpen ? "max-h-[35%] overflow-y-auto pb-2.5" : "py-2.5"}`}>
+                className={`shrink-0 overflow-hidden bg-[#efeae2] px-3 dark:bg-[#0b171e] ${newsletterOpen ? "max-h-[35%] overflow-y-auto pb-2.5" : "py-2.5"}`}>
                 <AnimatePresence mode="wait" initial={false}>
                   {translateText(newsletterStatus === "success" ? (
                     <motion.p
@@ -849,11 +712,11 @@ const GuilhermeChatbot = () => {
                     </motion.form>
                   ))}
                 </AnimatePresence>
-              </motion.div>}
+              </motion.div>
               </AnimatePresence>
 
               {process.env.NEXT_PUBLIC_CHAT_PROVIDER === "puter" && (
-                <p className="shrink-0 bg-white px-3 py-1 text-center text-[10px] leading-snug text-[#002d4d]/70 dark:bg-[#0b171e] dark:text-white/70">
+                <p className="shrink-0 bg-[#efeae2] px-3 py-1 text-center text-[10px] leading-snug text-[#002d4d]/70 dark:bg-[#0b171e] dark:text-white/70">
                   {locale === "en" ? "Messages and attachments are processed by Puter AI. Avoid sensitive personal data."
                     : locale === "es" ? "Puter AI procesa los mensajes y archivos adjuntos. Evita datos personales sensibles."
                     : "Mensagens e anexos são processados pelo Puter AI. Evite dados pessoais sensíveis."}

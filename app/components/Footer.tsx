@@ -1,20 +1,24 @@
 'use client';
 
 import { ArrowUp } from "lucide-react";
+import Link from "next/link";
 import { scrollToSection } from "../utils/ScrollToSection";
 import SocialLinks from "./SocialLinks";
 import { useTranslation } from "./LanguageProvider";
 import { useContentTranslation } from "./LanguageProvider";
 import FooterDottedWordmark from "./FooterDottedWordmark";
+import { useCookiePreferences } from "./CookieConsent";
 
 interface FooterItem {
   label: string;
   href?: string;
   id?: string;
+  onClick?: () => void;
 }
 
 const FooterLink = ({ item }: { item: FooterItem }) => {
   const translateText = useContentTranslation();
+  if (item.href?.startsWith("/")) return <Link href={item.href} className="text-sm text-white/60 hover:text-[#ff5500] transition-colors">{translateText(item.label)}</Link>;
   if (item.href) {
     return (
       <a
@@ -30,7 +34,8 @@ const FooterLink = ({ item }: { item: FooterItem }) => {
 
   return (
     <button
-      onClick={() => item.id && scrollToSection(item.id)}
+      type="button"
+      onClick={item.onClick ?? (() => item.id && scrollToSection(item.id))}
       className="text-sm text-white/60 hover:text-[#ff5500] transition-colors text-left cursor-pointer"
     >
       {translateText(item.label)}
@@ -39,8 +44,9 @@ const FooterLink = ({ item }: { item: FooterItem }) => {
 };
 
 const Footer = () => {
+  const openCookiePreferences = useCookiePreferences();
   const translateText = useContentTranslation();
-  const { t, dict } = useTranslation();
+  const { t, dict, locale } = useTranslation();
   const l = dict.footer.links;
 
   const footerColumns = [
@@ -61,15 +67,17 @@ const Footer = () => {
         { label: l.industria, id: "industria" },
         { label: l.distribuicao, id: "distribuicao" },
         { label: l.duvidas, id: "duvidas" },
+        { label: locale === "en" ? "Privacy policy" : locale === "es" ? "Política de privacidad" : "Política de Privacidade", href: "/politica-de-privacidade" },
+        { label: locale === "en" ? "Cookie preferences" : locale === "es" ? "Preferencias de cookies" : "Preferências de cookies", onClick: openCookiePreferences },
       ],
     },
     {
       title: dict.footer.cols.contato,
       items: [
-        { label: "(51) 3723-1519", href: "tel:+555137231519" },
-        { label: "WhatsApp", href: "https://wa.me/5551995098453" },
+        { label: "(51) 99732-4671", href: "tel:+5551997324671" },
+        { label: "WhatsApp", href: "https://wa.me/5551997324671" },
         {
-          label: "contato@casadascercas.com.br",
+          label: "Email",
           href: "mailto:contato@casadascercas.com.br",
         },
       ],
@@ -78,7 +86,7 @@ const Footer = () => {
       title: dict.footer.cols.loja,
       items: [
         { label: "Casa das Cercas", href: "https://www.casadascercas.com.br" },
-        { label: l.catalogo, id: "catalogo" },
+        { label: l.catalogo, href: "https://heyzine.com/flip-book/49699c1aec.html#page/1" },
       ],
     },
   ];

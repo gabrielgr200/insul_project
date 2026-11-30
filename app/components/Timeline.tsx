@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useContentTranslation } from "./LanguageProvider";
+import glassStyles from "./ProductGlass.module.css";
 
 interface TimelineItem {
   title: string;
@@ -21,12 +22,12 @@ const ScrollTimeline = ({ items, theme = "light" }: ScrollTimelineProps) => {
   const isLight = theme === "light";
   const isGlass = theme === "glass";
   const cardClasses = isGlass
-    ? "border-white/10 bg-black/85 backdrop-blur-md shadow-lg"
+    ? "border border-white/10 bg-black/85 backdrop-blur-md shadow-lg"
     : isLight
-      ? "border-black/10 dark:border-white/10 bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-sm"
-      : "border-white/10 bg-neutral-900/95 backdrop-blur-md";
+      ? glassStyles.card
+      : "border border-white/10 bg-neutral-900/95 backdrop-blur-md";
   const titleClasses =
-    isLight && !isGlass ? "text-neutral-900 dark:text-white" : "text-white";
+    isLight && !isGlass ? "text-[#002d4d] dark:text-white" : "text-white";
   const descClasses =
     isLight && !isGlass ? "text-neutral-600 dark:text-white/60" : "text-white/60";
   const { scrollYProgress } = useScroll({
@@ -82,7 +83,7 @@ const ScrollTimeline = ({ items, theme = "light" }: ScrollTimelineProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
-              className={`group w-[85%] overflow-hidden rounded-2xl border px-8 py-7 ${cardClasses} ${i % 2 === 0 ? "mr-auto" : "ml-auto"
+              className={`group w-[85%] overflow-hidden rounded-2xl px-8 py-7 ${cardClasses} ${i % 2 === 0 ? "mr-auto" : "ml-auto"
                 } ${i === items.length - 1 ? "" : "mb-24"}`}
             >
               {item.image && (

@@ -40,7 +40,17 @@ type JsonResult = { body: Record<string, unknown> } | { response: Response };
 export async function readApiJson(request: Request, options: { scope: string; maxBytes: number; limit: number; windowMs: number }): Promise<JsonResult> {
   const site = request.headers.get("sec-fetch-site");
   const origin = request.headers.get("origin");
-  const allowed = new Set([new URL(request.url).origin, ...(process.env.ALLOWED_APP_ORIGINS || "").split(",").map(item => item.trim()).filter(Boolean)]);
+  const requestUrl = new URL(request.url);
+  const allowed = new Set([requestUrl.origin, ...(process.env.ALLOWED_APP_ORIGINS || "").split(",").map(item => item.trim()).filter(Boolean)]);
+  // Next's internal URL may use the bind address (0.0.0.0), while the browser uses localhost or the public domain.
+  // Match the actual Host authority, never an arbitrary X-Forwarded-Host value.
+  const host = request.headers.get("host");
+  if (host) {
+    try {
+      const browserUrl = new URL(`${requestUrl.protocol}//${host}`);
+      if (browserUrl.host === host.toLowerCase() && !browserUrl.username && !browserUrl.password) allowed.add(browserUrl.origin);
+    } catch { /* Invalid authorities are not added to the allowlist. */ }
+  }
   if (site === "cross-site" || (origin && !allowed.has(origin))) return { response: apiError("Origem da solicitação não permitida.", 403) };
   const limited = limitRequests(request, options.scope, options.limit, options.windowMs);
   if (limited) return { response: limited };

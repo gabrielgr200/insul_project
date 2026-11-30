@@ -1,4 +1,3 @@
-// Add a product slug or menu label here when its avatar becomes available.
 const avatarFiles: Record<string, string> = {
   "tela-brava": "brava.png",
   "tela-brava-leve": "brava-leve.png",

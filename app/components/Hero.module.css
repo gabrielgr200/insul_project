@@ -1,16 +1,16 @@
 .heroBanner {
-  margin-top: 105px;
+  margin-top: 77px;
 }
 
 @media (min-width: 454px) {
   .heroBanner {
-    margin-top: 129px;
+    margin-top: 101px;
   }
 }
 
 @media (min-width: 1024px) {
   .heroBanner {
-    margin-top: 137px;
+    margin-top: 109px;
   }
 }
 

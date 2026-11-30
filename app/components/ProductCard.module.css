@@ -1,0 +1,19 @@
+.media { --card-text-inset: .75rem; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  white-space: nowrap;
+  right: .75rem;
+  translate: 0 0;
+  transition: right .5s ease-in-out, translate .5s ease-in-out, background-color .3s ease, color .3s ease;
+}
+.cta > span { min-width: max-content; }
+.media:hover .cta[data-align-left="true"],
+.cta[data-align-left="true"][data-panel-open="true"] {
+  right: calc(100% - var(--card-text-inset));
+  translate: 100% 0;
+}
+@media (min-width: 640px) { .media { --card-text-inset: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .cta { transition: none; } }

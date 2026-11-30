@@ -105,7 +105,11 @@ const TextReveal = () => {
               }}
               className="text-center text-[#002d4d] dark:text-white poppins font-light text-3xl sm:text-4xl md:text-5xl lg:text-4xl leading-tight max-w-md mx-auto sm:max-w-none"
             >
-              {translateText(text)}
+              {text.includes("crescimento sustentável") ? <>
+                {text.slice(0, text.indexOf("crescimento sustentável")).trimEnd()}
+                <br />
+                {text.slice(text.indexOf("crescimento sustentável"))}
+              </> : translateText(text)}
             </p>
           </div>
         ))}

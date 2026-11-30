@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { scrollToSection } from "../utils/ScrollToSection";
 import { useContentTranslation } from "./LanguageProvider";
+import glassStyles from "./HeaderGlass.module.css";
 
 interface NavDropdownItem {
   label: string;
@@ -218,7 +219,7 @@ const NavDropdown = ({
                 onMouseEnter={handleEnter}
                 onMouseLeave={handleLeave}
               >
-                <div className="flex w-[min(320px,94vw)] max-h-[calc(100svh-120px)] flex-col gap-1 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl normal-case dark:border-zinc-800 dark:bg-background">
+                <div className={`${glassStyles.glass} ${glassStyles.compact} ${glassStyles.dropdown} flex w-[min(320px,94vw)] max-h-[calc(100svh-120px)] flex-col gap-1 overflow-y-auto p-3 normal-case`}>
                   {columns.map((col: NavDropdownColumn, index) => (
                     <motion.div key={col.title} variants={columnVariants} className="min-w-0">
                       <button
@@ -253,7 +254,7 @@ const NavDropdown = ({
                       style={{ top: submenuTop }}
                     >
                       <div
-                        className="flex flex-col gap-1 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl normal-case dark:border-zinc-800 dark:bg-background"
+                        className={`${glassStyles.glass} ${glassStyles.compact} ${glassStyles.dropdown} flex flex-col gap-1 overflow-y-auto p-3 normal-case`}
                         style={{ maxHeight: `calc(100svh - ${megaMenuTop + submenuTop + 20}px)` }}
                       >
                         {activeGroup.items.map((item) => renderLink(item))}
@@ -282,7 +283,7 @@ const NavDropdown = ({
                 onMouseEnter={handleEnter}
                 onMouseLeave={handleLeave}
               >
-                <div className="bg-white dark:bg-background border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl p-3 flex flex-col gap-1 min-w-[220px] normal-case">
+                <div className={`${glassStyles.glass} ${glassStyles.compact} ${glassStyles.dropdown} p-3 flex flex-col gap-1 min-w-[220px] normal-case`}>
                   {items.map((item) => renderLink(item))}
                 </div>
               </motion.div>

@@ -41,10 +41,8 @@ function VoiceMessagePlayer({ audioSrc, duration = 0, bubbleColor = "#fff", wave
         const decoder = new OfflineAudioContext(1, 1, 44100);
         const decoded = await decoder.decodeAudioData(buffer);
         if (controller.signal.aborted) return;
-        // Recorded WebM files may report Infinity in HTMLAudioElement metadata.
         if (Number.isFinite(decoded.duration) && decoded.duration > 0) setLength(decoded.duration);
       } catch {
-        // Playback still works if this browser cannot decode the waveform.
       }
     };
     void decode();

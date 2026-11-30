@@ -9,6 +9,7 @@ import { ChevronDown } from "lucide-react";
 import type { ProductCardData } from "../assets/data";
 import { useTranslation } from "./LanguageProvider";
 import { useContentTranslation } from "./LanguageProvider";
+import styles from "./ProductCard.module.css";
 
 export const ANIMAL_IMAGES: Record<string, string> = {
   Avestruz:
@@ -337,8 +338,8 @@ const ProductCard = ({
     if (ctaRef.current) {
       gsap.to(ctaRef.current, {
         opacity: open ? 1 : 0,
-        duration: 0.1,
-        ease: "none",
+        duration: 0.3,
+        ease: "power2.out",
         pointerEvents: open ? "auto" : "none",
       });
     }
@@ -377,7 +378,7 @@ const ProductCard = ({
   return (
     <div className="w-full overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/5 ring-1 ring-black/5 cursor-pointer dark:bg-white/5 dark:ring-white/10">
       <div
-        className={`product-card-media group relative overflow-hidden bg-[#f5f5f5] dark:bg-white/5 ${imageBoxClassName ?? "h-56 sm:h-64"}`}
+        className={`${styles.media} product-card-media group relative overflow-hidden bg-[#f5f5f5] dark:bg-white/5 ${imageBoxClassName ?? "h-56 sm:h-64"}`}
         onMouseEnter={handleInfoPanelEnter}
         onClick={toggleInfoPanel}
       >
@@ -411,7 +412,7 @@ const ProductCard = ({
                 }`}
             />
           )}
-          <div className="absolute bottom-4 inset-x-3 sm:inset-x-5 break-words">
+          <div className={`absolute bottom-4 inset-x-3 sm:inset-x-5 break-words transition-transform duration-500 ease-in-out motion-reduce:transition-none ${open && postSpacing && to ? `group-hover:-translate-y-10 ${panelOpen ? "-translate-y-10" : ""}` : ""}`}>
             <p className="font-bold text-[#ff5500]">{translateText(name)}</p>
             <p className="text-xs text-[#002d4d]/70 dark:text-white/70">
               {translateText(title)}
@@ -422,7 +423,9 @@ const ProductCard = ({
             <Link
               ref={ctaRef}
               href={to}
-              className="group/cta absolute bottom-3 right-3 rounded-full bg-[#002d4d]/10 px-4 py-1.5 text-[11px] font-medium text-[#002d4d] opacity-0 ring-1 ring-[#002d4d]/20 backdrop-blur transition-colors hover:bg-[#002d4d]/20 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/20"
+              data-align-left={Boolean(open && postSpacing)}
+              data-panel-open={panelOpen}
+              className={`${styles.cta} group/cta absolute bottom-3 rounded-full bg-[#002d4d]/10 px-4 py-1.5 text-[11px] font-medium text-[#002d4d] opacity-0 ring-1 ring-[#002d4d]/20 backdrop-blur hover:bg-[#002d4d]/20 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/20`}
             >
               <span className="relative grid h-4 grid-cols-1 grid-rows-1 overflow-hidden leading-4">
                 <span className="col-start-1 row-start-1 block whitespace-nowrap transition-transform duration-300 ease-out group-hover/cta:-translate-y-4">

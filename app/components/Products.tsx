@@ -9,6 +9,7 @@ import { useScrollTextReveal } from "./useScrollTextReveal";
 
 import { roomDetails } from "../assets/data";
 import ProductsLink from "./ProductsLink";
+import glassStyles from "./ProductGlass.module.css";
 import { useTranslation } from "./LanguageProvider";
 import { useContentTranslation } from "./LanguageProvider";
 
@@ -74,7 +75,7 @@ const Products = () => {
         {t("products.intro")}
       </p>
 
-      <div className="mt-6 flex justify-end gap-2">
+      <div className="mt-6 flex items-center justify-end gap-2">
         <button type="button" onClick={() => moveCarousel(-1)} disabled={!canGoBack} aria-label={translateText("Categorias anteriores")} aria-controls="products-carousel" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 text-zinc-700 transition-colors hover:border-[#ff5500] hover:text-[#ff5500] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5500] disabled:cursor-default disabled:opacity-25 dark:border-zinc-700 dark:text-zinc-200">
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
@@ -93,7 +94,7 @@ const Products = () => {
           className="PRODUCTS-LIST flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[var(--products-inset,16px)] py-2 [scroll-padding-inline:var(--products-inset,16px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {roomDetails.map((room) => (
-            <article key={room.name} className="flex w-full shrink-0 snap-start items-stretch overflow-hidden rounded-2xl bg-zinc-100 shadow-xs [container-type:inline-size] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100vw-var(--products-inset,32px)-92px)*0.42)] dark:bg-zinc-900">
+            <article key={room.name} className={`${glassStyles.card} flex w-full shrink-0 snap-start items-stretch overflow-hidden rounded-2xl [container-type:inline-size] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100vw-var(--products-inset,32px)-92px)*0.42)]`}>
               <Link href={room.to || "#"} className="relative block h-[310px] w-[42%] shrink-0 overflow-hidden">
                 <Image
                   src={room.src}
@@ -110,7 +111,7 @@ const Products = () => {
                 <p className="relative top-12 poppins font-light mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 min-[1920px]:text-base">
                   {dict.products.descriptions[room.name]}
                 </p>
-                <div className="relative top-12 mt-6 poppins self-start [&>a]:gap-3 [&>a]:rounded-xl [&>a]:border [&>a]:bg-zinc-100 [&>a]:px-4 [&>a]:py-2.5 [&>a]:text-sm [&>a]:font-medium [&>a>svg]:size-4 [&>a>svg]:shrink-0 dark:[&>a]:bg-zinc-800">
+                <div className={`${glassStyles.action} relative top-12 mt-6 poppins self-start [&>a]:gap-3 [&>a]:rounded-xl [&>a]:border [&>a]:px-4 [&>a]:py-2.5 [&>a]:text-sm [&>a]:font-medium [&>a>svg]:size-4 [&>a>svg]:shrink-0`}>
                   <ProductsLink to={room.to}>
                     {t("book.ver")} {t("nav.produtos").toLocaleLowerCase()}
                   </ProductsLink>

@@ -10,6 +10,7 @@ const pages: Record<string, string> = {
   "/arames": "Arames",
   "/acessorios": "Acessórios",
   "/cerca-fenix": "Cerca Fênix",
+  "/politica-de-privacidade": "Política de Privacidade",
 };
 
 export function transitionPageName(href: string) {
